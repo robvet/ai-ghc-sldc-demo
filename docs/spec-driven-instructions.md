@@ -24,42 +24,45 @@
 git checkout main
 git status
 ```
-
 ---
 
 ## 1. Baseline: The "Before" App (`main`)
 
-1. Start the app:
+### 1. Start the app:
    ```bash
    python -m uvicorn app.main:app --app-dir src --host 127.0.0.1 --port 8010 --reload
    ```
-2. Open `http://127.0.0.1:8010/` and show the minimal To-Do UI (title input, Add, Complete, Delete — no due dates and no Overdue view).
-3. Open `.github/copilot-instructions.md` and point out that it contains **only** architecture, layer rules (`routes` → `service` → `storage`), conventions, and commands — **no SDLC rules yet**.
-
----
+### 2. Open `http://127.0.0.1:8010/` and show the minimal To-Do UI (title input, Add, Complete, Delete — no due dates and no Overdue view).
+### 3. Open `.github/copilot-instructions.md` and point out that it contains **only** architecture, layer rules (`routes` → `service` → `storage`), conventions, and commands — **no SDLC rules yet**.
+<br>
+========================================================================
+<br>
+<br>
 
 ## 2. Act 1: From Intent to Reviewable Spec (`step-1-plan`)
 
-2.0 Create a planning branch from `main` (or switch to `step-1-plan` as a safety net):
-
+### 2.0 Create Planning Branch:
 ```bash
 git checkout -b step-1-plan
 ```
 
-### 2.0 Create Branch
-- Create a planning branch from `main` (or switch to `step-1-plan` as a safety net):
-
-- ```bash
-  git checkout -b step-1-plan
-  ```
-
-  2.1 Append SDLC Rules to `.github/copilot-instructions.md`
-
+### 2.1 Append SDLC Rules to `.github/copilot-instructions.md`
 - Add the spec-first / SDLC workflow rules as a single new section at the bottom of `.github/copilot-instructions.md`.
-- Show the clean `git diff` so the audience sees how repository-level guardrails are version-controlled.
+
+  ### Spec-Driven Workflow
+- Write specs under `specs/<feature>/` (`spec.md` and `tasks.md`) before changing application code.
+
+```
+## Spec-Driven Workflow
+- Write specs under `specs/<feature>/` (`spec.md` and `tasks.md`) before changing application code.
+- Do not modify application code during planning or spec-writing tasks.
+- Execute one task at a time from `tasks.md`; only change files listed for that task.
+- Run `pytest` after each task and report exact pass/fail counts.
+- Leave `src/app/main.py`, `/api/health`, and `tests/test_health.py` unchanged unless the spec explicitly calls for it.
+```
+
 
 ### 2.2 Plan Mode — Shape the Enhancement
-
 - Use Copilot **Plan Mode** to design the enhancement before writing code:
   - Optional calendar due dates (`YYYY-MM-DD`, default `null`, editable and clearable)
   - Server-side Overdue logic (`not is_complete` and `due_date < today` using an injectable server-local clock)
