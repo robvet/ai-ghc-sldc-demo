@@ -7,6 +7,7 @@
   ```bash
   source .venv/bin/activate
   pytest
+  python -m uvicorn app.main:app --app-dir src --host 127.0.0.1 --port 8010
   ```
 - GitHub Copilot CLI installed and authenticated.
 - VS Code open to this repository on a clean `main` branch.
@@ -39,16 +40,26 @@ git status
 
 ## 2. Act 1: From Intent to Reviewable Spec (`step-1-plan`)
 
-Create a planning branch from `main` (or switch to `step-1-plan` as a safety net):
+2.0 Create a planning branch from `main` (or switch to `step-1-plan` as a safety net):
+
 ```bash
 git checkout -b step-1-plan
 ```
 
-### 2.1 Append SDLC Rules to `.github/copilot-instructions.md`
+### 2.0 Create Branch
+- Create a planning branch from `main` (or switch to `step-1-plan` as a safety net):
+
+- ```bash
+  git checkout -b step-1-plan
+  ```
+
+  2.1 Append SDLC Rules to `.github/copilot-instructions.md`
+
 - Add the spec-first / SDLC workflow rules as a single new section at the bottom of `.github/copilot-instructions.md`.
 - Show the clean `git diff` so the audience sees how repository-level guardrails are version-controlled.
 
 ### 2.2 Plan Mode — Shape the Enhancement
+
 - Use Copilot **Plan Mode** to design the enhancement before writing code:
   - Optional calendar due dates (`YYYY-MM-DD`, default `null`, editable and clearable)
   - Server-side Overdue logic (`not is_complete` and `due_date < today` using an injectable server-local clock)

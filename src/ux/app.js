@@ -3,6 +3,22 @@ const titleInput = document.getElementById("todo-title");
 const list = document.getElementById("todo-list");
 const empty = document.getElementById("empty");
 const result = document.getElementById("result");
+const themeToggle = document.getElementById("theme-toggle");
+
+function updateThemeButton() {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+}
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch {}
+  updateThemeButton();
+});
+
+updateThemeButton();
 
 async function request(path, options = {}) {
   const response = await fetch(path, options);

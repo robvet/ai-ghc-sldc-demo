@@ -1,5 +1,13 @@
 # Dev Notes
 
+## How to Run
+
+#### Activate
+source .venv/bin/activate
+
+## Run app (API + UI)
+python -m uvicorn app.main:app --app-dir src --host 127.0.0.1 --port 8010
+
 ## Initial Installation
 
 #### Create virtual environment (Python 3.11)
@@ -12,13 +20,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 
-## How to Run
 
-#### Activate
-source .venv/bin/activate
-
-## Run app (API + UI)
-python -m uvicorn app.main:app --app-dir src --host 127.0.0.1 --port 8010
 
 # open UI port http://127.0.0.1:8010
 Click on http://127.0.0.1:8010

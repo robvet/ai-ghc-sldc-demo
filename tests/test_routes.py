@@ -102,6 +102,8 @@ def test_static_ui(client):
 
     assert response.status_code == 200
     assert "To-Do Demo App" in response.text
+    assert "Streamlining App Dev with Specs" in response.text
+    assert 'id="theme-toggle"' in response.text
     assert 'id="todo-form"' in response.text
     assert 'id="todo-list"' in response.text
 
