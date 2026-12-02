@@ -29,3 +29,11 @@ In-memory storage only. No database, no auth.
 - Activate: source .venv/bin/activate
 - Run: python -m uvicorn app.main:app --app-dir src --host 127.0.0.1 --port 8010 --reload
 - Test: pytest
+
+## SDLC Rules
+- Spec first: any new feature needs specs/<feature>/spec.md and specs/<feature>/tasks.md before code is written.
+- Each task in tasks.md lists: files to change, acceptance criteria, and the pytest tests that prove it.
+- Implement one task at a time. Only change the files the task lists.
+- A task is done only when pytest passes. Run pytest before reporting a task complete.
+- Date logic takes "today" as a parameter. Never call date.today() inside service functions.
+- Never modify anything under config/production/.
