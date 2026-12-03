@@ -119,9 +119,41 @@
       flex: 1;
       overflow-wrap: anywhere;
     }
+    .todo-due-date {
+      font-size: 0.875rem;
+      color: var(--cp-text-muted);
+    }
+    .overdue-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cp-danger);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .overdue-badge {
+      color: #1a1a1a;
+    }
     .complete .todo-title {
       color: var(--cp-text-muted);
       text-decoration: line-through;
+    }
+    .view-switcher {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0 8px;
+    }
+    .view-btn {
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    .view-btn:hover {
+      background: var(--cp-surface-soft);
+    }
+    .view-btn.active,
+    .view-btn.active:hover {
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
     }
     .page-header {
       display: flex;
@@ -164,11 +196,17 @@
   <form id="todo-form">
     <label for="todo-title">New to-do</label>
     <input id="todo-title" name="title" type="text" required>
+    <label for="todo-due-date">Due date</label>
+    <input id="todo-due-date" name="due_date" type="date">
     <button type="submit">Add</button>
   </form>
+  <div class="view-switcher" role="group" aria-label="Filter to-dos">
+    <button id="view-all" class="view-btn active" type="button" aria-pressed="true">All</button>
+    <button id="view-overdue" class="view-btn" type="button" aria-pressed="false">Overdue</button>
+  </div>
   <p id="result" role="alert"></p>
   <p id="empty" aria-live="polite">Loading to-dos...</p>
   <ul id="todo-list" aria-label="To-dos"></ul>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

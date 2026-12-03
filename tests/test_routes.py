@@ -205,6 +205,11 @@ def test_static_ui(client):
     assert "Streamlining App Dev with Specs" in response.text
     assert 'id="theme-toggle"' in response.text
     assert 'id="todo-form"' in response.text
+    assert 'id="todo-due-date"' in response.text
+    assert 'type="date"' in response.text
+    assert 'id="view-all"' in response.text
+    assert 'id="view-overdue"' in response.text
+    assert ".overdue-badge" in response.text
     assert 'id="todo-list"' in response.text
 
 
@@ -213,3 +218,8 @@ def test_static_javascript(client):
 
     assert response.status_code == 200
     assert "/api/todos" in response.text
+    assert "/api/todos?overdue=true" in response.text
+    assert "is_overdue" in response.text
+    assert "due_date" in response.text
+    assert "new Date" not in response.text
+    assert "Date.now" not in response.text
