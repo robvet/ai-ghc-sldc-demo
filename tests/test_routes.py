@@ -1,13 +1,23 @@
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
+from app import routes
 from app.main import app
+
+TODAY = date(2026, 3, 15)
 
 
 @pytest.fixture
 def client():
-    with TestClient(app) as client:
-        yield client
+    if hasattr(routes, "get_today"):
+        app.dependency_overrides[routes.get_today] = lambda: TODAY
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_list_todos_starts_empty(client):
@@ -22,8 +32,48 @@ def test_create_todo(client):
 
     assert response.status_code == 201
     assert response.json() == {
-        "id": 1, "title": "Demo task", "is_complete": False
+        "id": 1,
+        "title": "Demo task",
+        "is_complete": False,
+        "due_date": None,
+        "is_overdue": False,
     }
+
+
+def test_create_todo_with_valid_due_date(client):
+    past = client.post(
+        "/api/todos", json={"title": "Past task", "due_date": "2026-03-10"}
+    )
+    future = client.post(
+        "/api/todos", json={"title": "Future task", "due_date": "2026-03-20"}
+    )
+
+    assert past.status_code == 201
+    assert past.json() == {
+        "id": 1,
+        "title": "Past task",
+        "is_complete": False,
+        "due_date": "2026-03-10",
+        "is_overdue": True,
+    }
+    assert future.status_code == 201
+    assert future.json() == {
+        "id": 2,
+        "title": "Future task",
+        "is_complete": False,
+        "due_date": "2026-03-20",
+        "is_overdue": False,
+    }
+
+
+@pytest.mark.parametrize("bad_date", ["not-a-date", "2026-02-30", "", 12345])
+def test_create_todo_rejects_invalid_due_date(client, bad_date):
+    response = client.post(
+        "/api/todos", json={"title": "Bad date", "due_date": bad_date}
+    )
+
+    assert response.status_code == 422
+    assert client.get("/api/todos").json() == []
 
 
 def test_list_todos(client):
@@ -34,6 +84,42 @@ def test_list_todos(client):
 
     assert response.status_code == 200
     assert response.json() == [first, second]
+
+
+def test_list_todos_sorted_by_due_date(client):
+    undated = client.post("/api/todos", json={"title": "Undated"}).json()
+    later = client.post(
+        "/api/todos", json={"title": "Later", "due_date": "2026-03-20"}
+    ).json()
+    earliest = client.post(
+        "/api/todos", json={"title": "Earliest", "due_date": "2026-03-10"}
+    ).json()
+
+    response = client.get("/api/todos")
+
+    assert response.status_code == 200
+    assert response.json() == [earliest, later, undated]
+
+
+def test_list_overdue_todos(client):
+    later_overdue = client.post(
+        "/api/todos", json={"title": "Later overdue", "due_date": "2026-03-14"}
+    ).json()
+    earliest_overdue = client.post(
+        "/api/todos", json={"title": "Earliest overdue", "due_date": "2026-03-10"}
+    ).json()
+    completed_overdue = client.post(
+        "/api/todos", json={"title": "Done overdue", "due_date": "2026-03-09"}
+    ).json()
+    client.patch(f"/api/todos/{completed_overdue['id']}/complete")
+    client.post("/api/todos", json={"title": "Due today", "due_date": "2026-03-15"})
+    client.post("/api/todos", json={"title": "Future", "due_date": "2026-03-20"})
+    client.post("/api/todos", json={"title": "Undated"})
+
+    response = client.get("/api/todos?overdue=true")
+
+    assert response.status_code == 200
+    assert response.json() == [earliest_overdue, later_overdue]
 
 
 def test_create_todo_requires_title(client):
@@ -49,8 +135,22 @@ def test_complete_todo(client):
     response = client.patch(f"/api/todos/{todo['id']}/complete")
 
     assert response.status_code == 200
-    assert response.json() == {**todo, "is_complete": True}
+    assert response.json() == {**todo, "is_complete": True, "is_overdue": False}
     assert client.get("/api/todos").json() == [response.json()]
+
+
+def test_complete_overdue_todo_removes_from_overdue_view(client):
+    todo = client.post(
+        "/api/todos", json={"title": "Past due", "due_date": "2026-03-10"}
+    ).json()
+    assert todo["is_overdue"] is True
+
+    response = client.patch(f"/api/todos/{todo['id']}/complete")
+
+    assert response.status_code == 200
+    assert response.json()["is_complete"] is True
+    assert response.json()["is_overdue"] is False
+    assert client.get("/api/todos?overdue=true").json() == []
 
 
 def test_complete_todo_is_idempotent(client):
